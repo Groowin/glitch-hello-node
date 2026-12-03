@@ -5,8 +5,8 @@
   const shell = UI.shell({ title: 'Динамика', sub: 'Ньютон заңдары · үйкеліс · 9-сынып §10–17, 10-сынып §8–13', prev: { href: 'projectile.html', t: 'Лақтырылған дене' }, next: { href: 'oscillations.html', t: 'Механикалық тербеліс' } });
   const eng = UI.boot(shell, { skyTop: [0.3, 0.46, 0.7], skyBot: [0.8, 0.86, 0.93], fogK: 0.004 });
   window.__eng = eng;
-  const M = Kit.meshes(eng), ground = Kit.ground(eng, M, 4000, '#5d7260');
-  const GROUND0 = PL.rgb('#5d7260');
+  const M = Kit.meshes(eng), ground = Kit.ground(eng, M, 4000, '#5d7260'), room = Kit.room(eng, M);
+  const GROUND0 = PL.rgb('#8b7a63'), ICE0 = PL.rgb('#a9c0cf');
 
   /* ---- күй ---- */
   const P = { m: 5, th: 30, mu: 0.2, planet: 'earth', v0: 0, L: 6, scale: 1, comps: false, net: true };
@@ -83,7 +83,7 @@
     // беттің кедір-бұдырлығы: μ=0 → мұз-көк, μ=1 → кедір-бұдыр қоңыр
     const k = Math.min(1, P.mu), mix = (a, c) => a + (c - a) * k;
     ramp.color = [mix(0.35, 0.28), mix(0.55, 0.19), mix(0.75, 0.1)];
-    ground.color = [mix(0.07, GROUND0[0]), mix(0.13, GROUND0[1]), mix(0.19, GROUND0[2])];
+    ground.color = [mix(ICE0[0], GROUND0[0]), mix(ICE0[1], GROUND0[1]), mix(ICE0[2], GROUND0[2])];
     wall.visible = false;
     block.scale = [b, b, b * 1.25];
   }
@@ -136,7 +136,7 @@
     const dist = Math.max((span * 0.53) / (tf * asp), (H + 1.5) / tf * 0.8) * 1.05 + 1.5;
     fit = { b: Math.max(0.7, Math.min(1.3, dist * 0.065)), dist, span, cs: Math.max(1, dist / 14) };
     eng.flyTo([span / 2 - 0.3, Math.max(H * 0.4, 1.3), 0], dist, null, null); eng.shadowCenter = [span / 2, 0, 0]; eng.shadowRadius = span * 0.9 + 10;
-    layout(); ticksLayout(span); labelsLayout(); updateNote();
+    room.layout(span * 2.6, Math.max(H * 3.4, 10), -fit.b * 4, Lh + span * 0.12); layout(); ticksLayout(span); labelsLayout(); updateNote();
     graph.clear(); ['t', 'v', 'vf', 'x', 'a'].forEach((k) => roS.set(k, '—'));
     if (A.slides) roT.set('a', fmt(A.a, 3)); else roT.set('a', '0 (тыныштықта)');
     roT.set('t', A.reaches ? fmt(A.tBottom, 3) : (A.sStop != null && A.tStop ? `тоқтайды: ${fmt(A.sStop, 2)} м, ${fmt(A.tStop, 2)} с` : '—'));

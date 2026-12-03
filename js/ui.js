@@ -15,6 +15,7 @@
     root.innerHTML = '';
     const top = $('header', 'top');
     top.innerHTML = `<a class="back" href="../index.html">← Тақырыптар</a><h1>${title}</h1><span class="sub">${sub || ''}</span><span class="sp"></span><span class="nav">${prev ? `<a href="${prev.href}">← ${prev.t}</a>` : ''}${next ? `<a href="${next.href}">${next.t} →</a>` : ''}</span>`;
+    if (PL.Theme) top.append(PL.Theme.button());
     const stage = $('div', 'stage');
     const canvas = $('canvas'); const overlay = $('div', 'overlay'); const hud = $('div', 'hud');
     const tools = $('div', 'tools'); const togp = $('button', 'togp', '⚙ Параметрлер');
@@ -74,20 +75,21 @@
   UI.chip = (hud, html, cls = '') => { const c = $('div', 'chip ' + cls, html); hud.append(c); return { el: c, set(h) { if (c._h !== h) { c.innerHTML = h; c._h = h; } }, cls(k) { c.className = 'chip ' + k; } }; };
 
   /* Уақыттық график (2D canvas). series: [{name,color}] */
+  const shade = (hex) => { const n = parseInt(hex.slice(1), 16), f = 0.68; return `rgb(${Math.round(((n >> 16) & 255) * f)},${Math.round(((n >> 8) & 255) * f)},${Math.round((n & 255) * f)})`; };
   UI.graph = function (stage, { title, w = 330, h = 140, window: win = 8, yUnit = '', series }) {
-    const box = $('div', 'graphbox'); const gt = $('div', 'gt', `<b style="color:#e8edf3">${title}</b>` + series.map((s) => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join(''));
+    const box = $('div', 'graphbox'); const gt = $('div', 'gt', `<b style="color:var(--txt)">${title}</b>` + series.map((s) => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join(''));
     const cv = $('canvas'); const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
     box.append(gt, cv); stage.append(box); const c = cv.getContext('2d'); c.scale(dpr, dpr);
     let data = series.map(() => []), ymax = 1e-6, tNow = 0;
     function draw() {
       c.clearRect(0, 0, w, h); const L = 34, R = 6, T = 6, B = 16, pw = w - L - R, ph = h - T - B;
-      c.strokeStyle = '#2a3544'; c.fillStyle = '#8fa0b3'; c.font = '10px system-ui'; c.lineWidth = 1;
+      c.strokeStyle = PL.Theme.css('--line'); c.fillStyle = PL.Theme.css('--mut'); c.font = '10px system-ui'; c.lineWidth = 1;
       c.beginPath(); c.moveTo(L, T + ph / 2); c.lineTo(L + pw, T + ph / 2); c.stroke();
       c.beginPath(); c.moveTo(L, T); c.lineTo(L, T + ph); c.stroke();
       c.textAlign = 'right'; c.fillText('+' + ymax.toPrecision(2), L - 3, T + 8); c.fillText('−' + ymax.toPrecision(2), L - 3, T + ph); c.fillText('0', L - 3, T + ph / 2 + 3);
       c.textAlign = 'left'; const t0 = Math.max(0, tNow - win); c.fillText(t0.toFixed(0) + ' с', L, h - 3); c.textAlign = 'right'; c.fillText(tNow.toFixed(1) + ' с ' + yUnit, w - R, h - 3);
       series.forEach((s, i) => {
-        c.strokeStyle = s.color; c.lineWidth = 1.8; c.beginPath(); let first = true;
+        c.strokeStyle = PL.Theme.get() === 'light' ? shade(s.color) : s.color; c.lineWidth = 1.8; c.beginPath(); let first = true;
         for (const [t, y] of data[i]) { if (t < t0) continue; if (y == null) { first = true; continue; } const px = L + ((t - t0) / win) * pw, py = T + ph / 2 - (y / ymax) * (ph / 2); if (first) { c.moveTo(px, py); first = false; } else c.lineTo(px, py); }
         c.stroke();
       });
@@ -101,7 +103,7 @@
   /* Сахнаны іске қосу: қозғалтқыш + орбита және т.б. */
   UI.boot = function (shell, opts) {
     try { const eng = new PL.Engine(shell.canvas, opts); return eng; }
-    catch (e) { shell.stage.innerHTML = `<div style="padding:40px;max-width:520px;margin:auto;color:#ffb454">3D көрсету үшін WebGL2 қажет. Браузеріңізді жаңартыңыз (Chrome, Edge, Firefox, Safari 15+).<br><br><small>${e.message}</small></div>`; throw e; }
+    catch (e) { shell.stage.innerHTML = `<div style="padding:40px;max-width:520px;margin:auto;color:var(--acc2)">3D көрсету үшін WebGL2 қажет. Браузеріңізді жаңартыңыз (Chrome, Edge, Firefox, Safari 15+).<br><br><small>${e.message}</small></div>`; throw e; }
   };
 
   /* Ортақ материалдар */

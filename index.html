@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PhysLab 3D · Мектеп физикасының 3D модельдері</title>
 <meta name="description" content="7–11 сынып физика оқулықтары бойынша тақырыптарға арналған физикалық дәл интерактивті 3D модельдер">
+<script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="catbody">
@@ -23,6 +24,7 @@
   'use strict';
   /* Дайын модельдер: тақырып нөмірі → бет */
   const READY = { 2: 'projectile', 4: 'dynamics', 13: 'oscillations' };
+  document.querySelector('.cat').append(PL.Theme.button());
   const T = window.PL_TOPICS, list = document.getElementById('list'), stats = document.getElementById('stats'), q = document.getElementById('q');
   const blocks = []; T.forEach((t) => { if (!blocks.includes(t.block)) blocks.push(t.block); });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

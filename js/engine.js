@@ -209,34 +209,34 @@ void main(){ vec4 w=uModel*vec4(aPos,1.0); vW=w.xyz; vN=normalize(uNM*aNor); vL=
   const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vN, vW; in vec4 vL;
-uniform vec3 uCam, uLightDir, uColor, uEmis, uFog; uniform float uSpec, uShin, uAlpha, uGrid, uFogK, uTexel, uShadowOn;
+uniform vec3 uCam, uLightDir, uColor, uEmis, uFog; uniform float uSpec, uShin, uAlpha, uGrid, uFogK, uTexel, uShadowOn, uExp;
 uniform sampler2DShadow uShadow;
 out vec4 o;
 float shadow(){
   vec3 p=vL.xyz/vL.w*0.5+0.5;
   if(p.z>1.0||p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0) return 1.0;
   float s=0.0;
-  for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s+=texture(uShadow, vec3(p.xy+vec2(float(i),float(j))*uTexel, p.z-0.0012));
-  return s/9.0;
+  for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) s+=texture(uShadow, vec3(p.xy+vec2(float(i),float(j))*uTexel*1.3, p.z-0.0012));
+  return s/25.0;
 }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
 void main(){
   vec3 N=normalize(vN), V=normalize(uCam-vW), L=normalize(uLightDir);
   float ndl=max(dot(N,L),0.0);
-  float sh = uShadowOn>0.5 ? shadow() : 1.0;
+  float sh = uShadowOn>0.5 ? mix(1.0, shadow(), 0.72) : 1.0;
   vec3 base=uColor;
   if(uGrid>0.0){
     vec2 q=vW.xz/uGrid; vec2 g=abs(fract(q-0.5)-0.5)/fwidth(q); float l1=1.0-min(min(g.x,g.y),1.0);
     vec2 q5=q/5.0; vec2 g5=abs(fract(q5-0.5)-0.5)/fwidth(q5); float l5=1.0-min(min(g5.x,g5.y),1.0);
-    base=mix(base,base*0.62,l1*0.55); base=mix(base,base*0.35,l5*0.8);
+    base=mix(base,base*0.80,l1*0.40); base=mix(base,base*0.58,l5*0.55);
   }
-  vec3 hemi=mix(vec3(0.20,0.22,0.28), vec3(0.62,0.70,0.84), N.y*0.5+0.5);
+  vec3 hemi=mix(vec3(0.36,0.34,0.32), vec3(0.74,0.80,0.90), N.y*0.5+0.5);
   vec3 H=normalize(L+V);
   float spec=pow(max(dot(N,H),0.0),uShin)*uSpec*ndl*sh;
   float fres=pow(1.0-max(dot(N,V),0.0),4.0)*0.18*uSpec;
-  vec3 sun=vec3(1.0,0.95,0.85)*2.7;
-  vec3 col=base*(hemi*0.9+sun*ndl*sh)+vec3(1.0,0.97,0.9)*spec*2.0+fres*vec3(0.55,0.68,0.9)+uEmis;
-  col=pow(aces(col),vec3(1.0/2.2));
+  vec3 sun=vec3(1.0,0.94,0.84)*2.0;
+  vec3 col=base*(hemi*1.0+sun*ndl*sh)+vec3(1.0,0.97,0.9)*spec*1.4+fres*vec3(0.55,0.68,0.9)*0.7+uEmis;
+  col=pow(aces(col*uExp),vec3(1.0/2.2));
   float d=length(uCam-vW); float fog=1.0-exp(-pow(d*uFogK,2.0));
   col=mix(col,uFog,fog);
   o=vec4(col,uAlpha);
@@ -249,7 +249,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(1.0); }`;
 void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); gl_Position=vec4(p*2.0-1.0,0.999,1.0); }`;
   const FS_SKY = `#version 300 es
 precision highp float; uniform vec3 uTop, uBot; uniform vec2 uRes; out vec4 o;
-void main(){ float t=clamp(gl_FragCoord.y/uRes.y,0.0,1.0); o=vec4(mix(uBot,uTop,pow(t,0.85)),1.0); }`;
+void main(){ float t=clamp(gl_FragCoord.y/uRes.y,0.0,1.0); vec3 c=mix(uBot,uTop,pow(t,0.85)); float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); o=vec4(c+(n-0.5)/255.0,1.0); }`;
 
   function compile(gl, vs, fs) {
     const mk = (t, src) => {
@@ -288,7 +288,7 @@ void main(){ float t=clamp(gl_FragCoord.y/uRes.y,0.0,1.0); o=vec4(mix(uBot,uTop,
       this.main = compile(gl, VS, FS); this.shp = compile(gl, VS_SH, FS_SH); this.sky = compile(gl, VS_SKY, FS_SKY);
       this.objs = []; this.labels = []; this.onFrame = null; this.time = 0; this.frames = 0;
       this.skyTop = opts.skyTop || [0.36, 0.55, 0.82]; this.skyBot = opts.skyBot || [0.78, 0.86, 0.95];
-      this.fogK = opts.fogK != null ? opts.fogK : 0.006;
+      this.fogK = opts.fogK != null ? opts.fogK : 0.006; this.dim = 1; this.skyTop0 = this.skyTop; this.skyBot0 = this.skyBot;
       this.lightDir = norm(opts.lightDir || [0.55, 0.85, 0.45]);
       this.shadowCenter = [0, 0, 0]; this.shadowRadius = opts.shadowRadius || 14;
       this.cam = { target: [0, 1, 0], dist: 10, yaw: 0.35, pitch: 0.28 };
@@ -404,12 +404,13 @@ void main(){ float t=clamp(gl_FragCoord.y/uRes.y,0.0,1.0); o=vec4(mix(uBot,uTop,
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
       gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); // әр кадрда тереңдікті тазалау (preserveDrawingBuffer тереңдікті де сақтайды)
       gl.disable(gl.DEPTH_TEST); gl.useProgram(this.sky.p);
-      gl.uniform3fv(this.sky.u.uTop, this.skyTop); gl.uniform3fv(this.sky.u.uBot, this.skyBot); gl.uniform2f(this.sky.u.uRes, W, H);
+      const dk = G.PL && G.PL.Theme && G.PL.Theme.get() === 'dark' ? 0.66 : 1; this.dim += (dk - this.dim) * 0.15; const sT = this.skyTop.map((v) => v * this.dim), sB = this.skyBot.map((v) => v * this.dim); this.fogCol = sB; this.expo = 0.52 + 0.48 * ((this.dim - 0.66) / 0.34);
+      gl.uniform3fv(this.sky.u.uTop, sT); gl.uniform3fv(this.sky.u.uBot, sB); gl.uniform2f(this.sky.u.uRes, W, H);
       gl.bindVertexArray(this.vao0); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
       const u = this.main.u; gl.useProgram(this.main.p);
       gl.uniformMatrix4fv(u.uVP, false, this.vp); gl.uniformMatrix4fv(u.uLightVP, false, lvp);
-      gl.uniform3fv(u.uCam, eye); gl.uniform3fv(u.uLightDir, this.lightDir); gl.uniform3fv(u.uFog, this.skyBot);
+      gl.uniform3fv(u.uCam, eye); gl.uniform3fv(u.uLightDir, this.lightDir); gl.uniform3fv(u.uFog, this.fogCol); gl.uniform1f(u.uExp, this.expo);
       gl.uniform1f(u.uFogK, this.fogK); gl.uniform1f(u.uTexel, 1 / this.shSize); gl.uniform1f(u.uNOff, (2 * this.shadowRadius / this.shSize) * 2.2); gl.uniform1i(u.uShadow, 0);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.shTex);
       const draw = (o) => {

@@ -5,7 +5,7 @@
   const shell = UI.shell({ title: 'Механикалық тербеліс', sub: 'Маятниктер · кезең, жиілік, энергия · 9-сынып §26–29', prev: { href: 'dynamics.html', t: 'Динамика' } });
   const eng = UI.boot(shell, { skyTop: [0.22, 0.3, 0.5], skyBot: [0.62, 0.7, 0.82], fogK: 0.01 });
   window.__eng = eng;
-  const M = Kit.meshes(eng), ground = Kit.ground(eng, M, 4000, '#46515c');
+  const M = Kit.meshes(eng), ground = Kit.ground(eng, M, 4000, '#7a766b'), room = Kit.room(eng, M);
 
   /* ---- күй ---- */
   const P = { mode: 'spring', m: 0.5, k: 30, A: 0.12, c: 0, L: 1.2, th0: 40, b: 0, planet: 'earth', scale: 1, compare: true };
@@ -107,7 +107,7 @@
     else { H = P.L + 0.5; fit.H = H; const wmax = P.L * Math.sin(Math.min(P.th0 * D2R, Math.PI / 2)) + 0.3; dist = Math.max((H * 0.6) / tf, (wmax * 1.05) / (tf * asp)) * 1.12 + 0.6; tgt = [0, H * 0.5, 0]; }
     fit.dist = dist; fit.cs = Math.max(0.6, dist / 6);
     eng.flyTo(tgt, dist, 0.35, 0.12); eng.shadowCenter = [0, H / 2, 0]; eng.shadowRadius = Math.max(H, 3) * 1.1 + 4;
-    ground.grid = spr ? 0.1 : 0.5;
+    ground.grid = spr ? 0.1 : 0.5; room.layout(Math.max(H * 2.6, 5), H + 1.4, -Math.max(H * 0.6, 1.2), Math.max(H * 0.5, 1.2));
     const spans = spr ? ['0', '1'] : null;
     beam.scale = [1.4 * fit.cs, 0.07 * fit.cs, 0.5 * fit.cs]; beam.pos = [0, H + 0.035 * fit.cs, 0];
     const vis = (o, v) => { o.visible = v; };

@@ -3,9 +3,9 @@
   'use strict';
   const { Phys, UI, V, Kit } = PL, fmt = UI.fmt;
   const shell = UI.shell({ title: 'Лақтырылған дене', sub: 'Қисықсызықты қозғалыс · 10-сынып §5–6', next: { href: 'dynamics.html', t: 'Динамика' } });
-  const eng = UI.boot(shell, { skyTop: [0.28, 0.5, 0.82], skyBot: [0.82, 0.89, 0.96], fogK: 0.0035 });
+  const eng = UI.boot(shell, { skyTop: [0.42, 0.6, 0.84], skyBot: [0.84, 0.9, 0.95], fogK: 0.0035 });
   window.__eng = eng;
-  const M = Kit.meshes(eng), ground = Kit.ground(eng, M, 4000, '#5d7260');
+  const M = Kit.meshes(eng), ground = Kit.ground(eng, M, 4000, '#6e8a63'), scenery = Kit.natureAuto(eng, M, { seed: 11 });
 
   /* ---- күй ---- */
   const BALL = { m: 0.43, r: 0.11, Cd: 0.47 }; // футбол добы
@@ -118,6 +118,7 @@
     const dist = Math.max((span * 0.62) / (th * asp), (height * 0.95) / th) * 1.08 + 2;
     fit.dist = dist; fit.cs = Math.max(1, dist / 12); fit.rv = Math.max(BALL.r, dist * 0.011);
     eng.flyTo([span / 2, height * 0.38, 0], dist, null, null); eng.shadowCenter = [span / 2, 0, 0]; eng.shadowRadius = Math.max(span, height) * 0.85 + 12;
+    scenery.update(fit.cs, [span / 2, 0, 0], { x0: -4 * fit.cs, x1: span + 4 * fit.cs, zFront: 3 * fit.cs, zBack: -3 * fit.cs });
     layoutScene(); updateTicks(span);
     const rt = fit.rv * 0.3;
     if (P.preview) {
