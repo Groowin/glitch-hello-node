@@ -89,6 +89,17 @@
     };
   };
 
+  /* Ғарыш/микроәлем фоны: жұмсақ қою-көк аспан, әлсіз жұлдыздар. Қолдану: UI.boot-та skyTop/skyBot-ты қою көк етіп беріңіз */
+  Kit.space = (eng, m, o = {}) => {
+    const R = rng(o.seed || 3), n = o.count != null ? o.count : 160, rad = o.radius || 900, objs = [];
+    for (let i = 0; i < n; i++) {
+      const u = R() * 2 - 1, a = R() * Math.PI * 2, r = Math.sqrt(1 - u * u), k = 0.55 + R() * 0.45, s = rad * (0.0035 + R() * 0.004);
+      const ob = eng.add(m.sphere, { color: [k, k, k * 1.05], emis: [k * 0.55, k * 0.55, k * 0.6], spec: 0, shadow: false, scale: [s, s, s], pos: [Math.cos(a) * r * rad, Math.abs(u) * rad * 0.9 + 5, Math.sin(a) * r * rad] });
+      objs.push(ob);
+    }
+    return { objs, set visible(v) { objs.forEach((ob) => { ob.visible = v; }); } };
+  };
+
   /* Бөлме (зертхана): артқы қабырға, плинтус, бүйір қабырғалар, терезе. layout(w,h,zBack) — өлшемді жаңарту */
   Kit.room = (eng, m, o = {}) => {
     const objs = [], add = (mesh, opt) => { opt.shadow = false; const ob = eng.add(mesh, opt); objs.push(ob); return ob; };
