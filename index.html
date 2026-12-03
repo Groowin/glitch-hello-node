@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhysLab 3D · Мектеп физикасының 3D модельдері</title>
+<meta name="description" content="7–11 сынып физика оқулықтары бойынша тақырыптарға арналған физикалық дәл интерактивті 3D модельдер">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="catbody">
+<main class="cat">
+  <header class="hero">
+    <h1>PhysLab <span>3D</span></h1>
+    <p class="lead">7–11 сынып физика оқулықтарынан жасалған жеке тақырыптар тізімі. Әр тақырыпқа физикасы тексерілген интерактивті 3D модель: параметрлерді өзгертіңіз, нәтижені теориямен салыстырыңыз.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="tools2"><input type="search" id="q" placeholder="Тақырып іздеу: динамика, линза, тербеліс…" aria-label="Іздеу"></div>
+  <div id="list"></div>
+</main>
+<script src="data/topics.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* Дайын модельдер: тақырып нөмірі → бет */
+  const READY = { 2: 'projectile', 4: 'dynamics', 13: 'oscillations' };
+  const T = window.PL_TOPICS, list = document.getElementById('list'), stats = document.getElementById('stats'), q = document.getElementById('q');
+  const blocks = []; T.forEach((t) => { if (!blocks.includes(t.block)) blocks.push(t.block); });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nReady = Object.keys(READY).length;
+  stats.innerHTML = `<span class="chip"><b>${T.length}</b> тақырып</span><span class="chip"><b>${blocks.length}</b> блок</span><span class="chip">дайын модель: <b>${nReady}</b></span>`;
+  function render(filter) {
+    const f = (filter || '').trim().toLowerCase(); let html = '';
+    blocks.forEach((b) => {
+      const items = T.filter((t) => t.block === b && (!f || (t.title + ' ' + t.scene + ' ' + b).toLowerCase().includes(f)));
+      if (!items.length) return;
+      html += `<section class="block"><h2>${esc(b)} · ${items.length}</h2><div class="grid">` + items.map((t) => {
+        const page = READY[t.id], gr = Object.keys(t.refs).length ? Object.keys(t.refs).map((g) => g + '-сынып').join(', ') : '7-сынып (шартты)';
+        const inner = `<span class="no">№${t.id} · ${esc(gr)}</span><h3>${esc(t.title)}</h3><p>${esc(t.scene)}</p><span class="tag">${page ? '▶ Модельді ашу' : 'жақында'}</span>`;
+        return page ? `<a class="card ready" href="topic/${page}.html">${inner}</a>` : `<div class="card soon">${inner}</div>`;
+      }).join('') + '</div></section>';
+    });
+    list.innerHTML = html || '<p class="lead" style="color:#8fa0b3">Ештеңе табылмады.</p>';
+  }
+  q.addEventListener('input', () => render(q.value)); render();
+})();
+</script>
+</body>
+</html>
