@@ -110,7 +110,7 @@ details.theory p{margin:8px 0;color:var(--theory)}
 .hidden{display:none!important}
 
 @media(max-width:900px){
-  .app{grid-template-columns:1fr;grid-template-rows:52px 1fr auto}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:52px 1fr auto}
   .panel{border-left:0;border-top:1px solid var(--line);max-height:46vh}
   .top{grid-column:1/2;padding:0 10px;gap:8px}
   .top h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
