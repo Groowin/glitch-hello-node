@@ -118,7 +118,8 @@ details.theory p{margin:8px 0;color:var(--theory)}
   .top .back{white-space:nowrap;padding:6px 6px}
   .top .sub{display:none}
   .app.collapsed .panel{display:none}
-  .togp{display:block}
+  .togp{display:block;top:auto;bottom:10px;right:10px}
+  .stage .tools{right:auto;left:10px;bottom:10px}
   .graphbox{display:none}
 }
 
