@@ -104,8 +104,8 @@
     sat.pos = p; sat.scale = [ss, ss * 0.7, ss * 0.7]; pan1.pos = V.add(p, [0, 0, ss * 1.1]); pan1.scale = [ss * 0.75, ss * 0.05, ss * 1.3]; pan2.pos = V.add(p, [0, 0, -ss * 1.1]); pan2.scale = pan1.scale;
     const r = Math.hypot(s.x, s.y), v = Math.hypot(s.vx, s.vy), g = GM / (r * r);
     const vd = [s.vx, 0, -s.vy], vl = V.len(vd), Lv = camD * 0.085 * (v / 8000);
-    if (!crashed && vl > 0) { arrV.set(p, V.mul(vd, Lv / vl), camD * 0.0026); lSat.visible = true; lSat.pos = V.add(V.add(p, V.mul(vd, Lv / vl)), [0, camD * 0.02, 0]); lSat.set(`v = ${fmt(v / 1000, 2)} км/с`); } else { arrV.show(false); lSat.visible = false; }
-    const gd = V.mul(p, -1 / (r * S)), Lg = camD * 0.06; if (!crashed) { arrG.set(p, V.mul(gd, Lg), camD * 0.0026); lG.visible = true; lG.pos = V.add(V.add(p, V.mul(gd, Lg)), [0, camD * 0.02, 0]); lG.set(`g = ${fmt(g, 2)} м/с²`); } else { arrG.show(false); lG.visible = false; }
+    if (!crashed && vl > 0) { arrV.set(p, V.mul(vd, Lv / vl), camD * 0.0026); lSat.visible = true; lSat.pos = V.add(V.add(p, V.mul(vd, Lv / vl)), [0, camD * 0.02, 0]); lSat.set(`${fmt(v / 1000, 2)} км/с`); } else { arrV.show(false); lSat.visible = false; }
+    const gd = V.mul(p, -1 / (r * S)), Lg = camD * 0.06; if (!crashed) { arrG.set(p, V.mul(gd, Lg), camD * 0.0026); lG.visible = true; lG.pos = V.add(V.add(p, V.mul(gd, Lg)), [0, -camD * 0.03, 0]); lG.set(`g = ${fmt(g, 2)}`); } else { arrG.show(false); lG.visible = false; }
     chipT.set(`t = <b>${hhmm(tSim)}</b>`);
     chipS.set(`h = <b>${fmt(alt(r), 0)}</b> км &nbsp; v = <b>${fmt(v / 1000, 2)}</b> км/с &nbsp; g = <b>${fmt(g, 2)}</b> м/с²`);
     if (tSim > 0) { roX.set('hp', kmFmt(alt(rmin))); roX.set('ha', kmFmt(alt(rmax))); roX.set('dE', Math.abs(drift) < 1e-12 ? '< 10⁻¹²' : drift.toExponential(1)); }

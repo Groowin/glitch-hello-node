@@ -80,5 +80,30 @@ for (const dt of [1 / 60, 1 / 240, 1 / 960]) {
   check('v>v_идеал: f<0 (үйкеліс ішке-төмен)', C.bank(m, 25, R, al0, g).f < 0); check('v<v_идеал: f>0 (жоғары)', C.bank(m, 15, R, al0, g).f > 0);
   near('α=0: N=mg, f=−m v²/R (ішке)', C.bank(m, v, R, 0, g).f, -m * v * v / R, 1e-12);
 }
+/* 7. Вертикаль еркін қозғалыс: дәл формула h = h0 + v0 t − g t²/2, v = v0 − g t (қадамға тәуелсіз) */
+for (const n of [10, 1000]) {
+  const h0 = 0.9, v0 = 2.5, g = 9.81, T = 0.6; let q = { h: h0, vz: v0 };
+  for (let i = 0; i < n; i++) q = C.fall(q.h, q.vz, T / n, g);
+  near(`h(t) n=${n}`, q.h, h0 + v0 * T - 0.5 * g * T * T, 1e-12, true); near(`vz(t) n=${n}`, q.vz, v0 - g * T, 1e-12, true);
+}
+/* 8. Карусель: статикалық үйкеліс, критикалық шарттар */
+{
+  const m = 40, om = 1.3, r = 2, mu = 0.5, g = 9.81;
+  near('F = m ω² r', C.carouselNeed(m, om, r), 40 * 1.69 * 2, 1e-12);
+  const wc = C.carouselCritOmega(mu, r, g); near('ω_кр = √(μg/r): m ω_кр² r = μ m g', C.carouselNeed(m, wc, r), mu * m * g, 1e-12);
+  near('r_кр = μg/ω²: m ω² r_кр = μ m g', C.carouselNeed(m, om, C.carouselCritR(mu, om, g)), mu * m * g, 1e-12);
+  /* Сырғу басталуы: ω>ω_кр, v_отн=0 → алғашқы үдеу ішке, шамасы μ g (кішкентай dt үшін Δv/dt) */
+  const om2 = wc * 1.3, p = { omega: om2, mu, g }, s = { x: r, y: 0, vx: 0, vy: om2 * r }, dt = 1e-6; C.carouselStep(s, p, dt);
+  near('сырғу басы: a_x = −μ g', (s.vx - 0) / dt, -mu * g, 1e-5, true);
+  /* Үйкеліссіз платформа (μ=0): дене түзу сызықпен бірқалыпты ұшады (инерциалды жүйе) */
+  const q = { x: r, y: 0, vx: 0, vy: om * r }, p0 = { omega: om, mu: 0, g }; for (let i = 0; i < 2000; i++) C.carouselStep(q, p0, 1e-3);
+  near('μ=0: x = r', q.x, r, 1e-9, true); near('μ=0: y = v t', q.y, om * r * 2, 1e-9, true); near('μ=0: |v| = ωr', Math.hypot(q.vx, q.vy), om * r, 1e-9);
+  /* Айналатын жүйедегі энергия: E' = ½|v_отн|² − ½ω²r² (центрден тебуші потенциал), dE'/dt = −μ g |v_отн| (тәуелсіз квадратура) */
+  const w = { omega: om2, mu, g }, z = { x: r, y: 0, vx: 0, vy: om2 * r }, urel = (q) => Math.hypot(q.vx + om2 * q.y, q.vy - om2 * q.x), Ep = (q) => 0.5 * urel(q) ** 2 - 0.5 * om2 * om2 * (q.x * q.x + q.y * q.y);
+  const E0 = Ep(z); let diss = 0; const h = 1e-4;
+  for (let i = 0; i < 5000; i++) { const u1 = urel(z); C.carouselStep(z, w, h); diss += 0.5 * (u1 + urel(z)) * h * mu * g; }
+  near("E' өзгерісі = −μ g ∫|v_отн|dt", Ep(z) - E0, -diss, 1e-3);
+  check('сырғу: радиус артады (дене сыртқа кетеді)', Math.hypot(z.x, z.y) > r);
+}
 console.log(`\nНәтиже: ${ok} өтті, ${fail} сәтсіз`);
 process.exit(fail ? 1 : 0);

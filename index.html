@@ -23,7 +23,7 @@
 (function () {
   'use strict';
   /* Дайын модельдер: тақырып нөмірі → бет */
-  const READY = { 1: 'kinematics', 2: 'projectile', 3: 'circular', 4: 'dynamics', 5: 'gravitation', 13: 'oscillations' };
+  const READY = { 1: 'kinematics', 2: 'projectile', 3: 'circular', 4: 'dynamics', 5: 'gravitation', 6: 'momentum', 13: 'oscillations' };
   document.querySelector('.cat').append(PL.Theme.button());
   const T = window.PL_TOPICS, list = document.getElementById('list'), stats = document.getElementById('stats'), q = document.getElementById('q');
   const blocks = []; T.forEach((t) => { if (!blocks.includes(t.block)) blocks.push(t.block); });
