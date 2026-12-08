@@ -87,7 +87,7 @@
       c.beginPath(); c.moveTo(L, T + ph / 2); c.lineTo(L + pw, T + ph / 2); c.stroke();
       c.beginPath(); c.moveTo(L, T); c.lineTo(L, T + ph); c.stroke();
       c.textAlign = 'right'; c.fillText('+' + ymax.toPrecision(2), L - 3, T + 8); c.fillText('−' + ymax.toPrecision(2), L - 3, T + ph); c.fillText('0', L - 3, T + ph / 2 + 3);
-      c.textAlign = 'left'; const t0 = Math.max(0, tNow - win); c.fillText(t0.toFixed(0) + ' с', L, h - 3); c.textAlign = 'right'; c.fillText(tNow.toFixed(1) + ' с ' + yUnit, w - R, h - 3);
+      c.textAlign = 'left'; const t0 = Math.max(0, tNow - win); const ft = (v) => (win < 1 ? v.toFixed(3) : win < 10 ? v.toFixed(1) : v.toFixed(0)); c.fillText(ft(t0) + ' с', L, h - 3); c.textAlign = 'right'; c.fillText(ft(tNow) + ' с ' + yUnit, w - R, h - 3);
       series.forEach((s, i) => {
         c.strokeStyle = PL.Theme.get() === 'light' ? shade(s.color) : s.color; c.lineWidth = 1.8; c.beginPath(); let first = true;
         for (const [t, y] of data[i]) { if (t < t0) continue; if (y == null) { first = true; continue; } const px = L + ((t - t0) / win) * pw, py = T + ph / 2 - (y / ymax) * (ph / 2); if (first) { c.moveTo(px, py); first = false; } else c.lineTo(px, py); }
@@ -96,7 +96,7 @@
     }
     return {
       push(t, ys) { tNow = t; ys.forEach((y, i) => { data[i].push([t, y]); if (data[i].length > 4000) data[i].shift(); if (Math.abs(y) > ymax) ymax = Math.abs(y) * 1.1; }); },
-      clear() { data = series.map(() => []); ymax = 1e-6; tNow = 0; draw(); }, draw, box,
+      clear() { data = series.map(() => []); ymax = 1e-6; tNow = 0; draw(); }, setWindow(w) { win = w; }, draw, box,
     };
   };
 
