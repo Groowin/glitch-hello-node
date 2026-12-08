@@ -85,6 +85,7 @@
         if (cur) cur.objs.forEach((ob) => eng.remove(ob));
         sc0 = scale; cur = Kit.nature(eng, m, Object.assign({}, opts, { scale, center, clear }));
       },
+      setVisible(v) { if (cur) cur.objs.forEach((ob) => { ob.visible = v; }); },
       set visible(v) { if (cur) cur.visible = v; },
     };
   };

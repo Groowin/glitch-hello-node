@@ -33,7 +33,8 @@
     const N = s.N, y = s.y, yp = s.yp, g = 0.5 * (p.gamma || 0) * p.dt, d = 1 + g, yn = new Float64Array(N + 1);
     for (let i = 1; i < N; i++) yn[i] = (y[i + 1] + y[i - 1] - (1 - g) * yp[i]) / d;
     const tn = (s.n + 1) * p.dt, L = p.left;
-    if (L.type === 'fixed') yn[0] = 0; else if (L.type === 'drive') yn[0] = L.a * Math.sin(L.w * tn + (L.phi || 0)); else yn[0] = (2 * y[1] - (1 - g) * yp[0]) / d;
+    if (L.type === 'flux') yn[0] = (2 * y[1] + 2 * L.dx * L.eps * Math.sin(L.w * tn + (L.phi || 0)) - (1 - g) * yp[0]) / d;     // ашық ұш + нүктелік көз: y_x(0) = −ε·sin(ωt) (елес түйін)
+    else if (L.type === 'fixed') yn[0] = 0; else if (L.type === 'drive') yn[0] = L.a * Math.sin(L.w * tn + (L.phi || 0)); else yn[0] = (2 * y[1] - (1 - g) * yp[0]) / d;
     if (p.right === 'fixed') yn[N] = 0; else if (p.right === 'free') yn[N] = (2 * y[N - 1] - (1 - g) * yp[N]) / d; else yn[N] = y[N - 1];   // 'open' — сәуле шығарушы (жұтқыш) шарт
     s.yp = y; s.y = yn; s.n++; return s;
   }
