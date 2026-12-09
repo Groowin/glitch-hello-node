@@ -202,14 +202,14 @@
 
   /* ---------- шейдерлер ---------- */
   const VS = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aCol;
 uniform mat4 uModel, uVP, uLightVP; uniform mat3 uNM; uniform float uNOff;
-out vec3 vN, vW; out vec4 vL;
-void main(){ vec4 w=uModel*vec4(aPos,1.0); vW=w.xyz; vN=normalize(uNM*aNor); vL=uLightVP*vec4(w.xyz+vN*uNOff,1.0); gl_Position=uVP*w; }`;
+out vec3 vN, vW, vC; out vec4 vL;
+void main(){ vC=aCol; vec4 w=uModel*vec4(aPos,1.0); vW=w.xyz; vN=normalize(uNM*aNor); vL=uLightVP*vec4(w.xyz+vN*uNOff,1.0); gl_Position=uVP*w; }`;
   const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
-in vec3 vN, vW; in vec4 vL;
-uniform vec3 uCam, uLightDir, uColor, uEmis, uFog; uniform float uSpec, uShin, uAlpha, uGrid, uFogK, uTexel, uShadowOn, uExp;
+in vec3 vN, vW, vC; in vec4 vL;
+uniform float uVC, uEmisVC; uniform vec3 uCam, uLightDir, uColor, uEmis, uFog; uniform float uSpec, uShin, uAlpha, uGrid, uFogK, uTexel, uShadowOn, uExp;
 uniform sampler2DShadow uShadow;
 out vec4 o;
 float shadow(){
@@ -224,7 +224,7 @@ void main(){
   vec3 N=normalize(vN), V=normalize(uCam-vW), L=normalize(uLightDir);
   float ndl=max(dot(N,L),0.0);
   float sh = uShadowOn>0.5 ? mix(1.0, shadow(), 0.72) : 1.0;
-  vec3 base=uColor;
+  vec3 base=uVC>0.5?vC:uColor;
   if(uGrid>0.0){
     vec2 q=vW.xz/uGrid; vec2 g=abs(fract(q-0.5)-0.5)/fwidth(q); float l1=1.0-min(min(g.x,g.y),1.0);
     vec2 q5=q/5.0; vec2 g5=abs(fract(q5-0.5)-0.5)/fwidth(q5); float l5=1.0-min(min(g5.x,g5.y),1.0);
@@ -235,7 +235,7 @@ void main(){
   float spec=pow(max(dot(N,H),0.0),uShin)*uSpec*ndl*sh;
   float fres=pow(1.0-max(dot(N,V),0.0),4.0)*0.18*uSpec;
   vec3 sun=vec3(1.0,0.94,0.84)*2.0;
-  vec3 col=base*(hemi*1.0+sun*ndl*sh)+vec3(1.0,0.97,0.9)*spec*1.4+fres*vec3(0.55,0.68,0.9)*0.7+uEmis;
+  vec3 col=base*(hemi*1.0+sun*ndl*sh)+vec3(1.0,0.97,0.9)*spec*1.4+fres*vec3(0.55,0.68,0.9)*0.7+uEmis+(uVC>0.5?vC*uEmisVC:vec3(0.0));
   col=pow(aces(col*uExp),vec3(1.0/2.2));
   float d=length(uCam-vW); float fog=1.0-exp(-pow(d*uFogK,2.0));
   col=mix(col,uFog,fog);
@@ -272,7 +272,7 @@ void main(){ float t=clamp(gl_FragCoord.y/uRes.y,0.0,1.0); vec3 c=mix(uBot,uTop,
     constructor(mesh, o = {}) {
       this.mesh = mesh; this.pos = [0, 0, 0]; this.euler = [0, 0, 0]; this.R = null; this.scale = [1, 1, 1];
       this.color = o.color || [0.8, 0.8, 0.8]; this.spec = o.spec != null ? o.spec : 0.3; this.shin = o.shin || 32;
-      this.emis = o.emis || [0, 0, 0]; this.alpha = o.alpha != null ? o.alpha : 1;
+      this.emis = o.emis || [0, 0, 0]; this.vcEmis = o.vcEmis || 0; this.alpha = o.alpha != null ? o.alpha : 1;
       this.shadow = o.shadow != null ? o.shadow : true; this.grid = o.grid || 0; this.visible = true;
       if (o.pos) this.pos = o.pos.slice(); if (o.scale) this.scale = o.scale.slice();
     }
@@ -309,7 +309,7 @@ void main(){ float t=clamp(gl_FragCoord.y/uRes.y,0.0,1.0); vec3 c=mix(uBot,uTop,
       this._ro = new ResizeObserver(() => this.resize()); this._ro.observe(canvas.parentElement || canvas); this.resize();
     }
     mesh(geo, dynamic = false) {
-      const gl = this.gl, m = { vao: gl.createVertexArray(), vb: gl.createBuffer(), nb: gl.createBuffer(), ib: gl.createBuffer(), count: 0, dynamic };
+      const gl = this.gl, m = { vao: gl.createVertexArray(), vb: gl.createBuffer(), nb: gl.createBuffer(), cb: gl.createBuffer(), ib: gl.createBuffer(), count: 0, dynamic, hasCol: false };
       gl.bindVertexArray(m.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
@@ -321,6 +321,7 @@ void main(){ float t=clamp(gl_FragCoord.y/uRes.y,0.0,1.0); vec3 c=mix(uBot,uTop,
       gl.bindVertexArray(m.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, geo.pos, use);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.bufferData(gl.ARRAY_BUFFER, geo.nor, use);
+      if (geo.col) { gl.bindBuffer(gl.ARRAY_BUFFER, m.cb); gl.bufferData(gl.ARRAY_BUFFER, geo.col, use); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0); m.hasCol = true; } else { gl.disableVertexAttribArray(2); m.hasCol = false; }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.idx, use);
       m.count = geo.idx.length; gl.bindVertexArray(null);
     }
@@ -417,7 +418,7 @@ void main(){ float t=clamp(gl_FragCoord.y/uRes.y,0.0,1.0); vec3 c=mix(uBot,uTop,
         const m = o.matrix();
         gl.uniformMatrix4fv(u.uModel, false, m); gl.uniformMatrix3fv(u.uNM, false, Mat.normalMat(m));
         gl.uniform3fv(u.uColor, o.color); gl.uniform3fv(u.uEmis, o.emis); gl.uniform1f(u.uSpec, o.spec); gl.uniform1f(u.uShin, o.shin);
-        gl.uniform1f(u.uAlpha, o.alpha); gl.uniform1f(u.uGrid, o.grid); gl.uniform1f(u.uShadowOn, 1);
+        gl.uniform1f(u.uVC, o.mesh.hasCol ? 1 : 0); gl.uniform1f(u.uEmisVC, o.vcEmis); gl.uniform1f(u.uAlpha, o.alpha); gl.uniform1f(u.uGrid, o.grid); gl.uniform1f(u.uShadowOn, 1);
         gl.bindVertexArray(o.mesh.vao); gl.drawElements(gl.TRIANGLES, o.mesh.count, gl.UNSIGNED_INT, 0);
       };
       gl.disable(gl.BLEND); gl.depthMask(true);
