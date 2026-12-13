@@ -176,7 +176,7 @@
     if (e >= s.epsMax) {
       s.epsMax = e;
       if (e >= fractureStrain(m)) { const sl = m.ductile ? sigmaLoad(m, fractureStrain(m) * (1 - 1e-9)) : m.sf; s.sigmaF = sl; s.broken = true; s.sigma = 0; s.epsP = m.ductile ? Math.max(0, fractureStrain(m) - sl / m.E) : 0; } else { s.sigma = sigmaLoad(m, e); s.epsP = Math.max(0, e - s.sigma / m.E); }
-    } else s.sigma = Math.max(0, m.E * (e - s.epsP));
+    } else { s.eps = Math.max(e, s.epsP); s.sigma = m.E * (s.eps - s.epsP); } /* жүк түскенде үлгі σ=0 болғанда ε_п-де қалады (қысылмайды) */
     return s;
   }
   const phaseOf = (s) => { const m = s.m; if (s.broken) return 'broken'; if (!m.ductile) return 'elastic'; const e = s.epsMax; if (e <= m.sy / m.E) return 'elastic'; if (e <= m.eu) return 'plastic'; return 'neck'; };

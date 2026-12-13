@@ -167,6 +167,7 @@ for (const key of ['steel', 'copper', 'aluminium']) {
   check(`  ${key}: ε_p > 0 (қалдық деформация қалады)`, s.epsP > 0.001, `(ε_p = ${(s.epsP * 100).toFixed(2)} %)`);
   const d = 1e-5; X.specStep(s, e1 - d); const s2 = s.sigma; near(`  босатуда еңіс = E (жүктеудегі бастапқы еңіспен тең)`, (s1 - s2) / d, m.E, 1e-6);
   for (let i = 1; i <= 2000; i++) X.specStep(s, e1 * (1 - i / 2000)); near(`  толық босатылғанда ε=0: σ = 0 (ε<ε_p кезінде)`, s.sigma, 0, 1e-12, true);
+  check(`  ${key}: босатқанда үлгінің ұзындығы ε_p-ден аспай қысқармайды (ε = ε_p, қысылу жоқ)`, Math.abs(s.eps - s.epsP) < 1e-12, `(ε=${s.eps.toFixed(5)}, ε_p=${s.epsP.toFixed(5)})`);
   X.specStep(s, ep); near(`  σ = 0 дәл ε = ε_p нүктесінде`, s.sigma, 0, 1e-6, true);
   X.specStep(s, ep + 0.5 * (e1 - ep)); near(`  қайта жүктеу сол сызық бойымен: σ = E(ε−ε_p)`, s.sigma, m.E * 0.5 * (e1 - ep), 1e-9);
   X.specStep(s, e1); near(`  қайта жүктеу ε₁-ге жеткенде тағы σ(ε₁) (ағу шегі көтерілді)`, s.sigma, s1, 1e-9);
